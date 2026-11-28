@@ -1,0 +1,40 @@
+name: Atualizar dados e publicar dashboard
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dados/monitoramento.xlsx'
+      - 'processamento/**'
+      - 'site/**'
+      - '.github/workflows/atualizar-dashboard.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+      - name: Processar Excel e validar
+        run: python processamento/processar.py
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Preparar artefato do site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4
