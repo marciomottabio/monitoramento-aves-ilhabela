@@ -34,7 +34,15 @@ th{background:#0d2a21;color:#c4d5cd;position:sticky;top:0}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .note{background:#071c16;border:1px solid #1b3b30;border-radius:12px;padding:13px 15px;margin-top:14px;font:12px/1.6 "Lora",serif;color:#b8c9c1}
 footer{text-align:center;color:#82978e;font-size:11px;padding:18px}
-@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}</style></head><body><header><h1>VIVA | Monitoramento de Aves</h1><p>Estuário da Barra Velha · Ilhabela, São Paulo</p></header><main>
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+.banner-manguezal{margin:0 0 16px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.banner-manguezal img{display:block;width:100%;height:clamp(150px,22vw,245px);object-fit:cover;object-position:center}
+@media(max-width:600px){.banner-manguezal img{height:150px}}
+</style></head><body><header><h1>VIVA | Monitoramento de Aves</h1><p>Estuário da Barra Velha · Ilhabela, São Paulo</p></header><main>
+<figure class="banner-manguezal">
+  <img src="./images/banner-manguezal.png" alt="Manguezal com uma garça-branca-grande (Ardea alba) e duas garças-branca-pequenas (Egretta thula) forrageando no solo lodoso.">
+</figure>
+
 
 <div class="toolbar"><div class="control"><label for="year">Ano</label><select id="year"><option value="all">Todos os anos</option></select></div><div class="control"><label for="effort">Esforço amostral</label><select id="effort"><option value="all">Todas as listas estacionárias</option><option value="15">Somente 15 minutos</option></select></div><div class="control"><label for="search">Buscar espécie</label><input id="search" placeholder="Nome comum ou científico"></div><div class="control"><label>Exportação</label><button id="csv">Baixar dados filtrados (CSV)</button></div><div class="control"><label>Atualização dos dados</label><button id="refresh">Recarregar dados</button></div></div>
 <div class="kpis"><div class="kpi"><div class="label">Riqueza observada</div><div class="value" id="rich">—</div><div class="small">espécies</div></div><div class="kpi"><div class="label">Indivíduos contados</div><div class="value" id="individuals">—</div><div class="small">contagens numéricas</div></div><div class="kpi"><div class="label">Listas de amostragem</div><div class="value" id="lists">—</div><div class="small">Submission IDs únicos</div></div><div class="kpi"><div class="label">Registros espécie/lista</div><div class="value" id="records">—</div><div class="small">inclui registros X</div></div></div>
