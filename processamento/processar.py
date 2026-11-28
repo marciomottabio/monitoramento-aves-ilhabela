@@ -2,6 +2,7 @@
 """Processa abas anuais do eBird e gera JSON consumido pelo dashboard."""
 from __future__ import annotations
 import json
+import random
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
@@ -140,6 +141,54 @@ def main():
             "lists_15min": lists_15_by_year[year],
         })
 
+    # Curva integrada de acumulação: todas as listas estacionárias, em ordem cronológica
+    # para a curva observada e com 1.000 permutações para a curva rarefeita.
+    ordered_checklists = sorted(checklists.values(), key=lambda item: (item["date"], item["id"]))
+    species_by_checklist = defaultdict(set)
+    for item in rows:
+        species_by_checklist[item["id"]].add(item["sci"])
+
+    observed = []
+    seen_observed = set()
+    for checklist in ordered_checklists:
+        seen_observed.update(species_by_checklist[checklist["id"]])
+        observed.append(len(seen_observed))
+
+    permutation_count = 1000
+    rng = random.Random(20261128)
+    permutation_curves = []
+    checklist_ids = [item["id"] for item in ordered_checklists]
+    for _ in range(permutation_count):
+        shuffled_ids = checklist_ids.copy()
+        rng.shuffle(shuffled_ids)
+        seen = set()
+        curve = []
+        for checklist_id in shuffled_ids:
+            seen.update(species_by_checklist[checklist_id])
+            curve.append(len(seen))
+        permutation_curves.append(curve)
+
+    mean_curve = []
+    lower_curve = []
+    upper_curve = []
+    for position in range(len(ordered_checklists)):
+        values = sorted(curve[position] for curve in permutation_curves)
+        mean_curve.append(round(sum(values) / permutation_count, 3))
+        lower_curve.append(values[int(0.025 * (permutation_count - 1))])
+        upper_curve.append(values[int(0.975 * (permutation_count - 1))])
+
+    accumulation = {
+        "samples": len(ordered_checklists),
+        "species": observed[-1] if observed else 0,
+        "permutations": permutation_count,
+        "seed": 20261128,
+        "observed": observed,
+        "mean": mean_curve,
+        "lower95": lower_curve,
+        "upper95": upper_curve,
+        "method": "Curva observada em ordem cronológica; média e intervalo percentil de 95% com 1.000 permutações aleatórias das listas.",
+    }
+
     summary = {
         "checklists": len(checklists),
         "observations": len(rows),
@@ -147,6 +196,7 @@ def main():
         "individuals": sum(item["count"] or 0 for item in rows),
         "lists_15min": sum(1 for item in checklists.values() if item["duration"] == 15),
         "annual": annual,
+        "accumulation": accumulation,
         "diagnostics": diagnostics,
         "source_file": SOURCE.name,
         "generated_at": datetime.now().astimezone().isoformat(),
