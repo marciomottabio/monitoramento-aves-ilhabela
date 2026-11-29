@@ -45,7 +45,7 @@ def main():
         for row in reader:
             sci = field(row, "Scientific name", "SCI_NAME")
             if sci:
-                official[norm(sci)] = row
+                official.setdefault(norm(sci), []).append(row)
     if not official:
         raise SystemExit(f"CSV oficial sem coluna de nome científico reconhecida: {headers}")
 
@@ -80,29 +80,48 @@ def main():
     for key, info in sorted(taxa.items()):
         name = info["name"]
         expected = ref.get(key)
-        official_row = official.get(ALIASES.get(key, key))
+        official_rows = official.get(ALIASES.get(key, key), [])
         if expected is None:
             status = "NÃO CADASTRADO NA REFERÊNCIA"
             errors.append(f"TÁXON NOVO/NÃO CADASTRADO: {name}")
             results.append({"taxon": name, "status": status})
             continue
-        if official_row is None:
+        if not official_rows:
             status = "NÃO LOCALIZADO NA FONTE OFICIAL"
             errors.append(f"TÁXON DA REFERÊNCIA NÃO LOCALIZADO NO eBird v2026: {name}")
             results.append({"taxon": name, "status": status})
             continue
-        family = field(official_row, "Family")
-        order = field(official_row, "Order", "order1")
-        category = field(official_row, "Category")
-        checks = {
-            "família": norm_family(expected["family_expected"]) == norm_family(family),
-            "ordem": norm(expected["order_expected"]) == norm(order),
-            "categoria": norm(expected["category_expected"]) == norm(category),
-        }
-        failed = [label for label, ok in checks.items() if not ok]
-        status = "OK" if not failed else "DIVERGÊNCIA: " + ", ".join(failed)
-        if failed:
-            errors.append(f"{name}: {status}; referência=({expected['family_expected']}, {expected['order_expected']}, {expected['category_expected']}); eBird=({family}, {order}, {category})")
+        # O CSV eBird pode conter mais de uma linha para o mesmo nome científico
+        # (por exemplo, categoria species e domestic). Seleciona a linha cuja
+        # classificação completa corresponde à referência versionada.
+        candidates = []
+        for official_row in official_rows:
+            family = field(official_row, "Family")
+            order = field(official_row, "Order", "order1")
+            category = field(official_row, "Category")
+            checks = {
+                "família": norm_family(expected["family_expected"]) == norm_family(family),
+                "ordem": norm(expected["order_expected"]) == norm(order),
+                "categoria": norm(expected["category_expected"]) == norm(category),
+            }
+            candidates.append((all(checks.values()), family, order, category, checks))
+        matching = [candidate for candidate in candidates if candidate[0]]
+        if matching:
+            _, family, order, category, checks = matching[0]
+            status = "OK"
+        else:
+            _, family, order, category, checks = candidates[0]
+            failed = [label for label, ok in checks.items() if not ok]
+            status = "DIVERGÊNCIA: " + ", ".join(failed)
+            options = "; ".join(
+                f"{field(row, 'Family')} | {field(row, 'Order', 'order1')} | {field(row, 'Category')}"
+                for row in official_rows
+            )
+            errors.append(
+                f"{name}: {status}; referência=({expected['family_expected']}, "
+                f"{expected['order_expected']}, {expected['category_expected']}); "
+                f"opções eBird=({options})"
+            )
         results.append({
             "taxon": name, "status": status, "family_official": family,
             "order_official": order, "category_official": category,
