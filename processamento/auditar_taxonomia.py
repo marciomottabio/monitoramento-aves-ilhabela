@@ -31,7 +31,7 @@ def get_field(row, *candidates):
 def norm_family(value: str) -> str:
     # O CSV eBird inclui a descrição da família entre parênteses.
     # Para comparar a classificação, considera apenas o nome formal.
-    return norm(re.split(r"\\s*\\(", value or "", maxsplit=1)[0])
+    return norm(re.split(r"\s*\(", value or "", maxsplit=1)[0])
 
 
 def main():
