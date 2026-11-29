@@ -5,6 +5,7 @@ on:
     paths:
       - 'dados/monitoramento.xlsx'
       - 'processamento/**'
+      - 'taxonomia/**'
       - 'site/**'
       - '.github/workflows/atualizar-dashboard.yml'
   workflow_dispatch:
@@ -27,6 +28,8 @@ jobs:
           python-version: '3.12'
       - name: Instalar dependências
         run: pip install -r requirements.txt
+      - name: Validar táxons da planilha contra a referência eBird
+        run: python processamento/validar_taxonomia_dados.py
       - name: Processar Excel e validar
         run: python processamento/processar.py
       - name: Configurar GitHub Pages
