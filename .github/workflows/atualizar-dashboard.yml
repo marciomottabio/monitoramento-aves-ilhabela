@@ -28,7 +28,9 @@ jobs:
           python-version: '3.12'
       - name: Instalar dependências
         run: pip install -r requirements.txt
-      - name: Validar táxons da planilha contra a referência eBird
+      - name: Auditar referência contra o CSV oficial eBird v2026
+        run: python processamento/auditar_taxonomia.py
+      - name: Validar cobertura taxonômica da planilha
         run: python processamento/validar_taxonomia_dados.py
       - name: Processar Excel e validar
         run: python processamento/processar.py
