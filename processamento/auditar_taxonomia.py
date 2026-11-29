@@ -10,7 +10,7 @@ REFERENCE = ROOT / "taxonomia" / "ebird_clements_v2026.csv"
 REPORT = ROOT / "docs" / "auditoria_taxonomia_v2026.csv"
 
 def norm(value: str) -> str:
-    return re.sub(r"\\s+", " ", (value or "").strip()).casefold()
+    return re.sub(r"\s+", " ", (value or "").strip()).casefold()
 
 def get_field(row, *candidates):
     normalized = {norm(k).replace("_", " "): v for k, v in row.items() if k}
