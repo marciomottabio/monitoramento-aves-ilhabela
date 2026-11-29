@@ -34,10 +34,11 @@ Planilha e dashboard são públicos. Cada atualização do arquivo Excel fica re
 - Referência taxonômica versionada: `taxonomia/ebird_clements_v2026.csv`, com nome científico, família, ordem e categoria esperados para os táxons do monitoramento.
 - Fonte oficial arquivada: `taxonomia/fontes/eBird_Taxonomy_v2026-october-2026.csv` (eBird Taxonomy v2026, Cornell Lab of Ornithology).
 - O workflow compara automaticamente nome científico, família, ordem e categoria com a cópia local do CSV oficial.
-- As descrições entre parênteses nos nomes de famílias do CSV são desconsideradas na comparação; o nome formal da família é utilizado.
+- As descrições entre parênteses nos nomes de famílias do CSV são desconsideradas na comparação; utiliza-se o nome formal da família.
 - Táxons não localizados são sinalizados para revisão nomenclatural. O script não determina sozinho se houve renomeação, sinonimização ou remoção: esses casos exigem avaliação taxonômica e atualização documentada do alias ou da referência.
-- A referência de ordem e categoria foi estabelecida com base na edição oficial v2026 arquivada. Em futuras edições, esses valores deverão ser revisados e aprovados antes de atualizar a referência.
+- Auditoria ampliada aprovada em 29 de novembro de 2026 (execução #9): 74/74 táxons encontrados; 74/74 correspondências de nome científico, família, ordem e categoria; nenhuma divergência.
+- O registro exportado como `Columba livia (Feral Pigeon)` corresponde a `Columba livia` no CSV oficial. Sua categoria eBird é `domestic`, e não `species`; a referência foi ajustada para refletir essa classificação.
 - A auditoria pode ser executada manualmente em **Actions → Auditar taxonomia eBird/Clements → Run workflow**, ou automaticamente a cada mês e quando os arquivos de referência/script forem alterados. A execução mensal revalida a edição arquivada; ela não busca automaticamente uma nova edição da taxonomia.
-- O nome exportado `Columba livia (Feral Pigeon)` possui alias explícito para conferência do nome científico `Columba livia`; a grafia original da planilha é preservada na referência.
-- Relatório de cada execução: artefato disponível na respectiva execução do GitHub Actions.
-- Fonte oficial e citação: Clements et al. (2026), *The eBird/Clements checklist of Birds of the World: v2026*. https://www.birds.cornell.edu/clementschecklist/download/
+- Para adotar uma nova edição, arquive o CSV oficial correspondente em `taxonomia/fontes/`, revise a referência e execute novamente a auditoria. Divergências ou táxons ausentes interrompem o workflow.
+- Relatório detalhado de cada execução: artefato disponível na respectiva execução do GitHub Actions.
+- Fonte oficial: Clements et al. (2026), *The eBird/Clements checklist of Birds of the World: v2026*. https://www.birds.cornell.edu/clementschecklist/download/
