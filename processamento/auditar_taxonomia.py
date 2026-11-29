@@ -68,7 +68,7 @@ def main():
     counts=Counter(r["status"] for r in results)
     print(json.dumps({"version":"eBird Taxonomy v2026","expected_taxa":len(expected),"matched_taxa":sum(r["status"]!="AUSENTE" for r in results),"statuses":dict(counts),"report":str(REPORT)},ensure_ascii=False,indent=2))
     if errors:
-        raise SystemExit("\\n".join(errors))
+        raise SystemExit("; ".join(errors))
     print("AUDITORIA TAXONÔMICA APROVADA")
 
 if __name__ == "__main__":
