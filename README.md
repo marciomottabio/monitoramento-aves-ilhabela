@@ -33,8 +33,10 @@ Planilha e dashboard são públicos. Cada atualização do arquivo Excel fica re
 ## Taxonomia e auditoria
 - Referência taxonômica versionada: `taxonomia/ebird_clements_v2026.csv` (família atribuída aos táxons presentes na base).
 - Fonte oficial arquivada: `taxonomia/fontes/eBird_Taxonomy_v2026-october-2026.csv` (eBird Taxonomy v2026, Cornell Lab of Ornithology, publicada em 2 de novembro de 2026).
-- O workflow utiliza a cópia local do CSV oficial, sem depender de download externo, e compara automaticamente nome científico e família para cada táxon da tabela versionada; o relatório é gerado em `docs/auditoria_taxonomia_v2026.csv`.
-- A auditoria pode ser executada manualmente em **Actions → Auditar taxonomia eBird/Clements → Run workflow**, ou automaticamente a cada mês e quando os arquivos de referência/script forem alterados.
+- O workflow utiliza a cópia local do CSV oficial, sem depender de download externo, e compara nome científico e família para cada táxon da tabela versionada.
+- O script normaliza as descrições entre parênteses que acompanham os nomes das famílias no CSV e considera apenas o nome formal da família na comparação.
+- Auditoria executada com sucesso em 29 de novembro de 2026: 74 táxons encontrados e nenhuma divergência de família. O relatório completo de cada execução fica disponível como artefato na respectiva execução do GitHub Actions.
+- A auditoria pode ser executada manualmente em **Actions → Auditar taxonomia eBird/Clements → Run workflow**, ou automaticamente a cada mês e quando os arquivos de referência/script forem alterados. A execução mensal revalida a cópia v2026 arquivada; ela não busca automaticamente uma nova edição da taxonomia.
 - O nome exportado `Columba livia (Feral Pigeon)` possui alias explícito para conferência do nome científico `Columba livia`; a grafia original da planilha é preservada na tabela.
-- Para atualizar a referência, revise a tabela versionada, atualize a versão/URL no workflow e execute novamente a auditoria. Divergências ou táxons ausentes interrompem o workflow.
+- Para adotar uma nova edição, arquive o CSV oficial correspondente em `taxonomia/fontes/`, atualize a tabela de referência e o script/workflow para a nova versão e execute novamente a auditoria. Divergências ou táxons ausentes interrompem o workflow.
 - Fonte oficial e citação: Clements et al. (2026), *The eBird/Clements checklist of Birds of the World: v2026*. https://www.birds.cornell.edu/clementschecklist/download/
