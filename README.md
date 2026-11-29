@@ -32,8 +32,9 @@ Planilha e dashboard são públicos. Cada atualização do arquivo Excel fica re
 
 ## Taxonomia e auditoria
 - Referência taxonômica versionada: `taxonomia/ebird_clements_v2026.csv` (família atribuída aos táxons presentes na base).
-- Fonte de conferência: eBird Taxonomy v2026, Cornell Lab of Ornithology, publicada em 2 de novembro de 2026.
-- O workflow baixa o CSV oficial durante a execução e compara automaticamente nome científico e família para cada táxon da tabela versionada; o relatório é gerado em `docs/auditoria_taxonomia_v2026.csv`.
+- Fonte oficial arquivada: `taxonomia/fontes/eBird_Taxonomy_v2026-october-2026.csv` (eBird Taxonomy v2026, Cornell Lab of Ornithology, publicada em 2 de novembro de 2026).
+- O workflow utiliza a cópia local do CSV oficial, sem depender de download externo, e compara automaticamente nome científico e família para cada táxon da tabela versionada; o relatório é gerado em `docs/auditoria_taxonomia_v2026.csv`.
+- A auditoria pode ser executada manualmente em **Actions → Auditar taxonomia eBird/Clements → Run workflow**, ou automaticamente a cada mês e quando os arquivos de referência/script forem alterados.
 - O nome exportado `Columba livia (Feral Pigeon)` possui alias explícito para conferência do nome científico `Columba livia`; a grafia original da planilha é preservada na tabela.
 - Para atualizar a referência, revise a tabela versionada, atualize a versão/URL no workflow e execute novamente a auditoria. Divergências ou táxons ausentes interrompem o workflow.
 - Fonte oficial e citação: Clements et al. (2026), *The eBird/Clements checklist of Birds of the World: v2026*. https://www.birds.cornell.edu/clementschecklist/download/
