@@ -27,6 +27,10 @@ jobs:
           python-version: '3.12'
       - name: Instalar dependências
         run: pip install -r requirements.txt
+      - name: Baixar e auditar taxonomia eBird/Clements v2026
+        run: |
+          curl --fail --location --retry 3 --output /tmp/eBird_Taxonomy_v2026.csv "https://www.birds.cornell.edu/clementschecklist/wp-content/uploads/2026/11/eBird_Taxonomy_v2026-october-2026.csv"
+          python processamento/auditar_taxonomia.py /tmp/eBird_Taxonomy_v2026.csv
       - name: Processar Excel e validar
         run: python processamento/processar.py
       - name: Configurar GitHub Pages
