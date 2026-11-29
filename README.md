@@ -34,8 +34,8 @@ Planilha e dashboard são públicos. Cada atualização do arquivo Excel fica re
 - Referência taxonômica versionada: `taxonomia/ebird_clements_v2026.csv`, com nome científico, família, ordem e categoria esperados para os táxons do monitoramento.
 - Fonte oficial arquivada: `taxonomia/fontes/eBird_Taxonomy_v2026-october-2026.csv` (eBird Taxonomy v2026, Cornell Lab of Ornithology).
 - O workflow de auditoria compara nome científico, família, ordem e categoria com a cópia local do CSV oficial.
-- O workflow de publicação executa `processamento/validar_taxonomia_dados.py` antes de processar o Excel. A validação considera apenas registros `eBird - Stationary Count` nas quatro abas anuais usadas pelo dashboard.
-- Táxon presente na planilha mas ausente da referência, não localizado na fonte oficial ou com família, ordem ou categoria divergente interrompe a publicação. O log informa os táxons que precisam de revisão.
+- Antes de processar o Excel, o workflow de publicação executa `processamento/auditar_taxonomia.py` para conferir a referência completa contra o CSV oficial e, em seguida, `processamento/validar_taxonomia_dados.py` para verificar a cobertura dos táxons efetivamente presentes na planilha. A segunda validação considera apenas registros `eBird - Stationary Count` nas quatro abas anuais usadas pelo dashboard.
+- Táxon presente na planilha mas ausente da referência interrompe a publicação. Divergências de família, ordem ou categoria na referência também interrompem a publicação na etapa de auditoria oficial. O log informa os táxons que precisam de revisão.
 - A validação não altera nomes científicos nem corrige a planilha automaticamente. Inclusões e mudanças taxonômicas exigem revisão, atualização documentada da referência e nova execução.
 - As descrições entre parênteses nos nomes de famílias do CSV oficial são desconsideradas; utiliza-se o nome formal da família.
 - O registro exportado como `Columba livia (Feral Pigeon)` corresponde a `Columba livia` no CSV oficial e tem categoria `domestic`.
