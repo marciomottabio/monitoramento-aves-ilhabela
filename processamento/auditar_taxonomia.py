@@ -28,6 +28,12 @@ def get_field(row, *candidates):
     return ""
 
 
+def norm_family(value: str) -> str:
+    # O CSV eBird inclui a descrição da família entre parênteses.
+    # Para comparar a classificação, considera apenas o nome formal.
+    return norm(re.split(r"\\s*\\(", value or "", maxsplit=1)[0])
+
+
 def main():
     if len(sys.argv) > 2:
         raise SystemExit(
@@ -91,7 +97,7 @@ def main():
         category = get_field(row, "Category", "category")
         status = (
             "OK"
-            if norm(family) == norm(item["family_expected"])
+            if norm_family(family) == norm_family(item["family_expected"])
             else "DIVERGÊNCIA DE FAMÍLIA"
         )
         if status != "OK":
