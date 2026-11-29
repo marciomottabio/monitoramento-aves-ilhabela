@@ -16,7 +16,7 @@ REPORT = ROOT / "docs" / "auditoria_taxonomia_v2026.csv"
 
 
 def norm(value: str) -> str:
-    return re.sub(r"\\s+", " ", (value or "").strip()).casefold()
+    return re.sub(r"\s+", " ", (value or "").strip()).casefold()
 
 
 def get_field(row, *candidates):
@@ -30,7 +30,7 @@ def get_field(row, *candidates):
 
 def norm_family(value: str) -> str:
     # O CSV eBird inclui a descrição da família entre parênteses.
-    return norm(re.split(r"\\s*\\(", value or "", maxsplit=1)[0])
+    return norm(re.split(r"\s*\(", value or "", maxsplit=1)[0])
 
 
 def compare(expected: str, observed: str, family: bool = False) -> str:
