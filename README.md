@@ -28,3 +28,12 @@ Dashboard público com atualização automática a partir de `dados/monitorament
 Em **Settings → Pages**, selecione **GitHub Actions** como fonte de publicação se ainda não estiver habilitado. O workflow utiliza `pages: write` e `id-token: write` para publicar.
 
 Planilha e dashboard são públicos. Cada atualização do arquivo Excel fica registrada no histórico do GitHub.
+
+
+## Taxonomia e auditoria
+- Referência taxonômica versionada: `taxonomia/ebird_clements_v2026.csv` (família atribuída aos táxons presentes na base).
+- Fonte de conferência: eBird Taxonomy v2026, Cornell Lab of Ornithology, publicada em 2 de novembro de 2026.
+- O workflow baixa o CSV oficial durante a execução e compara automaticamente nome científico e família para cada táxon da tabela versionada; o relatório é gerado em `docs/auditoria_taxonomia_v2026.csv`.
+- O nome exportado `Columba livia (Feral Pigeon)` possui alias explícito para conferência do nome científico `Columba livia`; a grafia original da planilha é preservada na tabela.
+- Para atualizar a referência, revise a tabela versionada, atualize a versão/URL no workflow e execute novamente a auditoria. Divergências ou táxons ausentes interrompem o workflow.
+- Fonte oficial e citação: Clements et al. (2026), *The eBird/Clements checklist of Birds of the World: v2026*. https://www.birds.cornell.edu/clementschecklist/download/
