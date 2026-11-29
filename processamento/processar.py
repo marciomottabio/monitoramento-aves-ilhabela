@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Processa abas anuais do eBird e gera JSON consumido pelo dashboard."""
 from __future__ import annotations
+import csv
 import json
 import random
 from collections import Counter, defaultdict
@@ -11,6 +12,7 @@ import openpyxl
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "dados" / "monitoramento.xlsx"
 OUTPUT = ROOT / "site" / "data" / "dados.json"
+TAXONOMY = ROOT / "taxonomia" / "ebird_clements_v2026.csv"
 ANNUAL_SHEETS = ["Estu_2023", "Estu_2024", "Estu_2025", "Estu_2026"]
 REQUIRED = ["Submission ID", "Common Name", "Scientific Name", "Count", "Date", "Protocol", "Duration (Min)"]
 
@@ -31,6 +33,11 @@ def number(value):
 def main():
     if not SOURCE.exists():
         raise SystemExit(f"Planilha não encontrada: {SOURCE}")
+    if not TAXONOMY.exists():
+        raise SystemExit(f"Referência taxonômica não encontrada: {TAXONOMY}")
+    with TAXONOMY.open(encoding="utf-8-sig", newline="") as tax_file:
+        taxonomy = {row["scientific_name"].strip(): row["family_expected"].strip()
+                    for row in csv.DictReader(tax_file)}
     workbook = openpyxl.load_workbook(SOURCE, read_only=True, data_only=True)
     missing_sheets = [name for name in ANNUAL_SHEETS if name not in workbook.sheetnames]
     if missing_sheets:
@@ -75,6 +82,10 @@ def main():
             if not submission_id or not scientific_name:
                 raise SystemExit(f"{sheet_name} linha {row_number}: Submission ID ou Scientific Name vazio")
 
+            family = taxonomy.get(scientific_name)
+            if not family:
+                raise SystemExit(f"Táxon sem família na referência eBird/Clements v2026: {scientific_name}")
+
             date_text = serial(row[columns["Date"]])
             try:
                 observed_date = datetime.fromisoformat(date_text).date()
@@ -96,6 +107,7 @@ def main():
                 "month": observed_date.month,
                 "common": str(row[columns["Common Name"]] or ""),
                 "sci": scientific_name,
+                "family": family,
                 "count": count,
                 "raw": "X" if is_x else raw_count,
                 "duration": duration,
@@ -199,6 +211,7 @@ def main():
         "accumulation": accumulation,
         "diagnostics": diagnostics,
         "source_file": SOURCE.name,
+        "taxonomy_reference": "eBird/Clements v2026",
         "generated_at": datetime.now().astimezone().isoformat(),
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
