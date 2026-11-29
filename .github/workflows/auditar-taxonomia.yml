@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'taxonomia/ebird_clements_v2026.csv'
+      - 'taxonomia/fontes/eBird_Taxonomy_v2026-october-2026.csv'
       - 'processamento/auditar_taxonomia.py'
       - '.github/workflows/auditar-taxonomia.yml'
 permissions:
@@ -21,11 +22,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Baixar CSV oficial eBird Taxonomy v2026
-        run: |
-          curl --fail --location --retry 3 --user-agent "Mozilla/5.0 (compatible; VIVAvesTaxonomyAudit/1.0)" --referer "https://www.birds.cornell.edu/clementschecklist/" --output /tmp/eBird_Taxonomy_v2026.csv "https://www.birds.cornell.edu/clementschecklist/wp-content/uploads/2026/11/eBird_Taxonomy_v2026-october-2026.csv"
-      - name: Comparar os 74 táxons e gerar relatório
-        run: python processamento/auditar_taxonomia.py /tmp/eBird_Taxonomy_v2026.csv
+      - name: Comparar os táxons com o CSV oficial arquivado
+        run: python processamento/auditar_taxonomia.py
       - name: Disponibilizar relatório da auditoria
         if: always()
         uses: actions/upload-artifact@v4
