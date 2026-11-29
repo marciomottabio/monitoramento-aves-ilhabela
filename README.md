@@ -33,12 +33,14 @@ Planilha e dashboard são públicos. Cada atualização do arquivo Excel fica re
 ## Taxonomia e auditoria
 - Referência taxonômica versionada: `taxonomia/ebird_clements_v2026.csv`, com nome científico, família, ordem e categoria esperados para os táxons do monitoramento.
 - Fonte oficial arquivada: `taxonomia/fontes/eBird_Taxonomy_v2026-october-2026.csv` (eBird Taxonomy v2026, Cornell Lab of Ornithology).
-- O workflow compara automaticamente nome científico, família, ordem e categoria com a cópia local do CSV oficial.
-- As descrições entre parênteses nos nomes de famílias do CSV são desconsideradas na comparação; utiliza-se o nome formal da família.
-- Táxons não localizados são sinalizados para revisão nomenclatural. O script não determina sozinho se houve renomeação, sinonimização ou remoção: esses casos exigem avaliação taxonômica e atualização documentada do alias ou da referência.
-- Auditoria ampliada aprovada em 29 de novembro de 2026 (execução #9): 74/74 táxons encontrados; 74/74 correspondências de nome científico, família, ordem e categoria; nenhuma divergência.
-- O registro exportado como `Columba livia (Feral Pigeon)` corresponde a `Columba livia` no CSV oficial. Sua categoria eBird é `domestic`, e não `species`; a referência foi ajustada para refletir essa classificação.
-- A auditoria pode ser executada manualmente em **Actions → Auditar taxonomia eBird/Clements → Run workflow**, ou automaticamente a cada mês e quando os arquivos de referência/script forem alterados. A execução mensal revalida a edição arquivada; ela não busca automaticamente uma nova edição da taxonomia.
-- Para adotar uma nova edição, arquive o CSV oficial correspondente em `taxonomia/fontes/`, revise a referência e execute novamente a auditoria. Divergências ou táxons ausentes interrompem o workflow.
-- Relatório detalhado de cada execução: artefato disponível na respectiva execução do GitHub Actions.
+- O workflow de auditoria compara nome científico, família, ordem e categoria com a cópia local do CSV oficial.
+- O workflow de publicação executa `processamento/validar_taxonomia_dados.py` antes de processar o Excel. A validação considera apenas registros `eBird - Stationary Count` nas quatro abas anuais usadas pelo dashboard.
+- Táxon presente na planilha mas ausente da referência, não localizado na fonte oficial ou com família, ordem ou categoria divergente interrompe a publicação. O log informa os táxons que precisam de revisão.
+- A validação não altera nomes científicos nem corrige a planilha automaticamente. Inclusões e mudanças taxonômicas exigem revisão, atualização documentada da referência e nova execução.
+- As descrições entre parênteses nos nomes de famílias do CSV oficial são desconsideradas; utiliza-se o nome formal da família.
+- O registro exportado como `Columba livia (Feral Pigeon)` corresponde a `Columba livia` no CSV oficial e tem categoria `domestic`.
+- Auditoria ampliada aprovada em 29 de novembro de 2026: 74/74 táxons com correspondência de nome científico, família, ordem e categoria.
+- A auditoria pode ser executada manualmente em **Actions → Auditar taxonomia eBird/Clements → Run workflow**, ou automaticamente a cada mês e quando os arquivos de referência/script forem alterados. A execução mensal revalida a edição arquivada; não busca automaticamente uma nova edição.
+- Para adotar uma nova edição, arquive o CSV oficial correspondente em `taxonomia/fontes/`, revise a referência e execute novamente a auditoria.
+- Relatórios detalhados ficam disponíveis como artefatos nas respectivas execuções do GitHub Actions.
 - Fonte oficial: Clements et al. (2026), *The eBird/Clements checklist of Birds of the World: v2026*. https://www.birds.cornell.edu/clementschecklist/download/
